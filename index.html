@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🇯🇵 일본어 100문장 플래시카드</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;600;700;900&family=Noto+Sans+JP:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --card-front: #1a1a2e;
+  --card-back: #16213e;
+  --accent: #e94560;
+  --accent2: #0f3460;
+  --success: #00d68f;
+  --warning: #ffaa00;
+  --danger: #ff6b6b;
+  --text: #eaeaea;
+  --text-dim: #8892a4;
+  --text-bright: #ffffff;
+  --radius: 20px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Noto Sans KR', 'Noto Sans JP', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: 
+    radial-gradient(ellipse at 20% 50%, rgba(233, 69, 96, 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(15, 52, 96, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 80%, rgba(0, 214, 143, 0.04) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; padding: 16px; min-height: 100vh; }
+
+/* ===== HEADER ===== */
+.header {
+  text-align: center;
+  padding: 20px 0 16px;
+}
+.header h1 {
+  font-size: 1.5rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--accent), #ff8a80);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.5px;
+}
+.header .sub { font-size: 0.8rem; color: var(--text-dim); margin-top: 4px; }
+
+/* ===== MODE SELECT ===== */
+.mode-select {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 4px;
+}
+.mode-btn {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 11px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  background: transparent;
+  color: var(--text-dim);
+}
+.mode-btn.active {
+  background: var(--accent);
+  color: white;
+  box-shadow: 0 4px 20px rgba(233, 69, 96, 0.3);
+}
+
+/* ===== CATEGORY FILTER ===== */
+.cat-scroll {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 0 12px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.cat-scroll::-webkit-scrollbar { display: none; }
+.cat-chip {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1.5px solid rgba(255,255,255,0.08);
+  background: var(--surface);
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+  white-space: nowrap;
+}
+.cat-chip.active {
+  border-color: var(--accent);
+  background: rgba(233, 69, 96, 0.15);
+  color: var(--accent);
+}
+
+/* ===== STATS BAR ===== */
+.stats {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  font-size: 0.78rem;
+}
+.stats .counter { color: var(--text-dim); }
+.stats .counter b { color: var(--text-bright); font-size: 1rem; }
+.progress-row { display: flex; gap: 12px; }
+.stat-badge {
+  display: flex; align-items: center; gap: 4px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.72rem;
+}
+.stat-badge.good { background: rgba(0,214,143,0.12); color: var(--success); }
+.stat-badge.mid { background: rgba(255,170,0,0.12); color: var(--warning); }
+.stat-badge.bad { background: rgba(255,107,107,0.12); color: var(--danger); }
+
+/* ===== PROGRESS BAR ===== */
+.progress-bar {
+  height: 4px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), #ff8a80);
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+
+/* ===== CARD ===== */
+.card-container {
+  perspective: 1200px;
+  height: 320px;
+  margin-bottom: 16px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.card {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.card.flipped { transform: rotateY(180deg); }
+
+.card-face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  text-align: center;
+}
+
+.card-front {
+  background: linear-gradient(145deg, var(--card-front), #1e1e36);
+  border: 1px solid rgba(255,255,255,0.06);
+  box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+}
+.card-back {
+  background: linear-gradient(145deg, var(--card-back), #1a2847);
+  border: 1px solid rgba(233, 69, 96, 0.15);
+  box-shadow: 0 8px 40px rgba(233, 69, 96, 0.08);
+  transform: rotateY(180deg);
+}
+
+.card-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+.card-category {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  margin-bottom: 16px;
+  padding: 3px 12px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.04);
+}
+.card-text {
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text-bright);
+  word-break: keep-all;
+}
+.card-text.jp { font-family: 'Noto Sans JP', sans-serif; }
+.card-sub {
+  font-size: 0.95rem;
+  color: var(--text-dim);
+  margin-top: 10px;
+  font-weight: 400;
+}
+.card-hint {
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.2);
+  margin-top: 20px;
+  letter-spacing: 0.5px;
+}
+
+/* ===== RATING BUTTONS ===== */
+.rating-buttons {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.rate-btn {
+  flex: 1;
+  padding: 14px 8px;
+  border: none;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.rate-btn .emoji { font-size: 1.3rem; }
+.rate-btn.again {
+  background: rgba(255,107,107,0.12);
+  color: var(--danger);
+  border: 1.5px solid rgba(255,107,107,0.2);
+}
+.rate-btn.hard {
+  background: rgba(255,170,0,0.12);
+  color: var(--warning);
+  border: 1.5px solid rgba(255,170,0,0.2);
+}
+.rate-btn.good {
+  background: rgba(0,214,143,0.12);
+  color: var(--success);
+  border: 1.5px solid rgba(0,214,143,0.2);
+}
+.rate-btn:active { transform: scale(0.96); }
+.rate-btn.disabled {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* ===== NAV ===== */
+.nav-row {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding-bottom: 20px;
+}
+.nav-btn {
+  padding: 10px 28px;
+  border: 1.5px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.nav-btn:active { transform: scale(0.96); }
+.nav-btn:hover { border-color: rgba(255,255,255,0.2); color: var(--text); }
+
+/* ===== COMPLETE SCREEN ===== */
+.complete {
+  text-align: center;
+  padding: 60px 20px;
+}
+.complete .big-emoji { font-size: 4rem; margin-bottom: 16px; }
+.complete h2 { font-size: 1.5rem; font-weight: 900; margin-bottom: 8px; }
+.complete p { color: var(--text-dim); margin-bottom: 24px; line-height: 1.6; }
+.complete .result-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 20px 0 28px;
+}
+.result-card {
+  padding: 16px 8px;
+  border-radius: 14px;
+  text-align: center;
+}
+.result-card .num { font-size: 1.6rem; font-weight: 900; }
+.result-card .label { font-size: 0.7rem; margin-top: 4px; font-weight: 600; }
+.result-card.r-good { background: rgba(0,214,143,0.1); color: var(--success); }
+.result-card.r-mid { background: rgba(255,170,0,0.1); color: var(--warning); }
+.result-card.r-bad { background: rgba(255,107,107,0.1); color: var(--danger); }
+
+.restart-btn {
+  padding: 14px 36px;
+  border: none;
+  border-radius: 14px;
+  background: var(--accent);
+  color: white;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 20px rgba(233, 69, 96, 0.3);
+}
+.restart-btn:active { transform: scale(0.97); }
+
+/* ===== SHUFFLE ===== */
+.shuffle-btn {
+  padding: 8px 16px;
+  border: 1.5px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ===== SWIPE HINT ===== */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.card-container { animation: fadeInUp 0.35s ease; }
+
+/* ===== KEYBOARD HINT ===== */
+.keyboard-hint {
+  text-align: center;
+  font-size: 0.68rem;
+  color: rgba(255,255,255,0.15);
+  padding: 4px 0 12px;
+}
+.keyboard-hint kbd {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  font-family: inherit;
+  font-size: 0.65rem;
+  margin: 0 1px;
+}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+const DATA = [
+  {c:"인사",n:1,jp:"こんにちは",rd:"콘니치와",kr:"안녕하세요 (낮)"},
+  {c:"인사",n:2,jp:"こんばんは",rd:"콘반와",kr:"안녕하세요 (저녁)"},
+  {c:"인사",n:3,jp:"ありがとうございます",rd:"아리가토 고자이마스",kr:"감사합니다"},
+  {c:"인사",n:4,jp:"すみません",rd:"스미마센",kr:"실례합니다 / 저기요"},
+  {c:"인사",n:5,jp:"おねがいします",rd:"오네가이시마스",kr:"부탁합니다"},
+  {c:"인사",n:6,jp:"大丈夫です",rd:"다이조부데스",kr:"괜찮습니다"},
+  {c:"인사",n:7,jp:"はい / いいえ",rd:"하이 / 이이에",kr:"네 / 아니요"},
+  {c:"인사",n:8,jp:"ちょっと待ってください",rd:"쵸토 마테쿠다사이",kr:"잠깐만 기다려주세요"},
+  {c:"식당",n:9,jp:"予約していませんが…",rd:"요야쿠 시테이마센가...",kr:"예약 안 했는데요..."},
+  {c:"식당",n:10,jp:"４人です",rd:"요닌데스",kr:"4명이에요"},
+  {c:"식당",n:11,jp:"メニューをください",rd:"메뉴오 쿠다사이",kr:"메뉴 주세요"},
+  {c:"식당",n:12,jp:"これをください",rd:"코레오 쿠다사이",kr:"이거 주세요"},
+  {c:"식당",n:13,jp:"おすすめは何ですか？",rd:"오스스메와 난데스카?",kr:"추천 메뉴가 뭐예요?"},
+  {c:"식당",n:14,jp:"とてもおいしいです",rd:"토테모 오이시이데스",kr:"너무 맛있어요"},
+  {c:"식당",n:15,jp:"お会計おねがいします",rd:"오카이케 오네가이시마스",kr:"계산서 부탁합니다"},
+  {c:"식당",n:16,jp:"別々でおねがいします",rd:"베츠베츠데 오네가이시마스",kr:"따로따로 계산해주세요"},
+  {c:"식당",n:17,jp:"カード使えますか？",rd:"카도 츠카에마스카?",kr:"카드 되나요?"},
+  {c:"식당",n:18,jp:"ごちそうさまでした",rd:"고치소사마데시타",kr:"잘 먹었습니다"},
+  {c:"식당",n:19,jp:"アレルギーがあります",rd:"아레루기가 아리마스",kr:"알레르기가 있어요"},
+  {c:"식당",n:20,jp:"これ、写真撮ってもいいですか？",rd:"코레 샤신 토테모 이이데스카?",kr:"이거 사진 찍어도 되나요?"},
+  {c:"교통",n:21,jp:"駅はどこですか？",rd:"에키와 도코데스카?",kr:"역이 어디예요?"},
+  {c:"교통",n:22,jp:"ここに行きたいです",rd:"코코니 이키타이데스",kr:"여기에 가고 싶어요"},
+  {c:"교통",n:23,jp:"この電車は○○に行きますか？",rd:"코노 덴샤와 OO니 이키마스카?",kr:"이 전철은 OO에 가나요?"},
+  {c:"교통",n:24,jp:"乗り換えはどこですか？",rd:"노리카에와 도코데스카?",kr:"환승은 어디에서 하나요?"},
+  {c:"교통",n:25,jp:"次の電車は何時ですか？",rd:"츠기노 덴샤와 난지데스카?",kr:"다음 전철은 몇 시예요?"},
+  {c:"교통",n:26,jp:"タクシーを呼んでください",rd:"타쿠시오 욘데쿠다사이",kr:"택시 불러주세요"},
+  {c:"교통",n:27,jp:"ここで止めてください",rd:"코코데 토메테쿠다사이",kr:"여기서 세워주세요"},
+  {c:"쇼핑",n:28,jp:"いくらですか？",rd:"이쿠라데스카?",kr:"얼마예요?"},
+  {c:"쇼핑",n:29,jp:"試着してもいいですか？",rd:"시착시테모 이이데스카?",kr:"입어봐도 되나요?"},
+  {c:"쇼핑",n:30,jp:"他のサイズはありますか？",rd:"호카노 사이즈와 아리마스카?",kr:"다른 사이즈 있나요?"},
+  {c:"쇼핑",n:31,jp:"免税でおねがいします",rd:"메이제데 오네가이시마스",kr:"면세로 부탁합니다"},
+  {c:"쇼핑",n:32,jp:"包んでください",rd:"츠츠만데쿠다사이",kr:"포장해주세요"},
+  {c:"쇼핑",n:33,jp:"見ているだけです",rd:"미테이루다케데스",kr:"구경만 하는 거예요"},
+  {c:"숙소",n:34,jp:"チェックインおねがいします",rd:"체크인 오네가이시마스",kr:"체크인 부탁합니다"},
+  {c:"숙소",n:35,jp:"チェックアウトおねがいします",rd:"체크아우토 오네가이시마스",kr:"체크아웃 부탁합니다"},
+  {c:"숙소",n:36,jp:"荷物を預かってもいいですか？",rd:"니모츠오 아즈카테모 이이데스카?",kr:"짐 맡겨도 될까요?"},
+  {c:"숙소",n:37,jp:"Wi-Fiのパスワードは？",rd:"와이파이노 파스와도와?",kr:"와이파이 비밀번호는?"},
+  {c:"숙소",n:38,jp:"タオルをもらえますか？",rd:"타오루오 모라에마스카?",kr:"타월 받을 수 있나요?"},
+  {c:"긴급",n:39,jp:"助けてください！",rd:"타스케테쿠다사이!",kr:"도와주세요!"},
+  {c:"긴급",n:40,jp:"警察を呼んでください",rd:"케이사츠오 욘데쿠다사이",kr:"경찰을 불러주세요"},
+  {c:"긴급",n:41,jp:"病院はどこですか？",rd:"뵤인와 도코데스카?",kr:"병원이 어디예요?"},
+  {c:"긴급",n:42,jp:"おなかが痛いです",rd:"오나카가 이타이데스",kr:"배가 아파요"},
+  {c:"긴급",n:43,jp:"薬局はどこですか？",rd:"약코쿠와 도코데스카?",kr:"약국이 어디예요?"},
+  {c:"긴급",n:44,jp:"パスポートをなくしました",rd:"파스포토오 나쿠시마시타",kr:"여권을 잃어버렸어요"},
+  {c:"관광",n:45,jp:"写真を撮ってもらえますか？",rd:"샤신오 토테모라에마스카?",kr:"사진 찍어주실 수 있나요?"},
+  {c:"관광",n:46,jp:"ここで写真を撮ってもいいですか？",rd:"코코데 샤신오 토테모 이이데스카?",kr:"여기서 사진 찍어도 되나요?"},
+  {c:"관광",n:47,jp:"入場料はいくらですか？",rd:"뉴조료와 이쿠라데스카?",kr:"입장료가 얼마예요?"},
+  {c:"관광",n:48,jp:"何時まで開いていますか？",rd:"난지마데 아이테이마스카?",kr:"몇 시까지 열어요?"},
+  {c:"관광",n:49,jp:"これは何ですか？",rd:"코레와 난데스카?",kr:"이게 뭐예요?"},
+  {c:"관광",n:50,jp:"トイレはどこですか？",rd:"토이레와 도코데스카?",kr:"화장실이 어디예요?"},
+  {c:"유용",n:51,jp:"日本語があまり話せません",rd:"니홍고가 아마리 하나세마센",kr:"일본어를 잘 못해요"},
+  {c:"유용",n:52,jp:"英語を話せますか？",rd:"에이고오 하나세마스카?",kr:"영어 하실 수 있나요?"},
+  {c:"유용",n:53,jp:"もう一度おねがいします",rd:"모 이치도 오네가이시마스",kr:"한 번 더 부탁합니다"},
+  {c:"유용",n:54,jp:"ゆっくり話してください",rd:"윳쿠리 하나시테쿠다사이",kr:"천천히 말씀해주세요"},
+  {c:"유용",n:55,jp:"書いてください",rd:"카이테쿠다사이",kr:"적어주세요"},
+  {c:"유용",n:56,jp:"Googleマップで見せてください",rd:"구글맵푸데 미세테쿠다사이",kr:"구글맵으로 보여주세요"},
+  {c:"유용",n:57,jp:"韓国から来ました",rd:"칸코쿠카라 키마시타",kr:"한국에서 왔어요"},
+  {c:"유용",n:58,jp:"これ、美味しいお店知ってますか？",rd:"코레 오이시이 미세 심테마스카?",kr:"맛있는 가게 아세요?"},
+  {c:"술자리",n:59,jp:"この辺でおすすめのバーありますか？",rd:"코노헨데 오스스메노 바 아리마스카?",kr:"이 근처에 추천 바 있나요?"},
+  {c:"술자리",n:60,jp:"一杯いかがですか？",rd:"잇파이 이카가데스카?",kr:"한 잔 어떠세요?"},
+  {c:"술자리",n:61,jp:"乾杯！",rd:"칸파이!",kr:"건배!"},
+  {c:"술자리",n:62,jp:"もう一杯いかがですか？",rd:"모 잇파이 이카가데스카?",kr:"한 잔 더 어떠세요?"},
+  {c:"술자리",n:63,jp:"今夜一緒に飲みませんか？",rd:"콘야 잇쇼니 노미마센카?",kr:"오늘 밤 같이 마실래요?"},
+  {c:"술자리",n:64,jp:"何飲んでるんですか？",rd:"나니 논데루데스카?",kr:"뭐 마시는 거예요?"},
+  {c:"술자리",n:65,jp:"この店、雰囲気いいですね",rd:"코노미세 훈이키 이이데스네",kr:"이 가게 분위기 좋네요"},
+  {c:"🔥헌팅",n:66,jp:"初めまして！韓国から来ました",rd:"하지메마시테! 칸코쿠카라 키마시타",kr:"처음 뵙겠습니다! 한국에서 왔어요"},
+  {c:"🔥헌팅",n:67,jp:"日本語上手ですね！…実はこれだけです",rd:"니홍고 조즈데스네! ...지츠와 코레다케데스",kr:"(칭찬받으면) 사실 이게 다예요 ㅋ"},
+  {c:"🔥헌팅",n:68,jp:"お名前は？",rd:"오나마에와?",kr:"이름이 뭐예요?"},
+  {c:"🔥헌팅",n:69,jp:"可愛いですね",rd:"카와이이데스네",kr:"귀엽네요"},
+  {c:"🔥헌팅",n:70,jp:"きれいですね",rd:"키레이데스네",kr:"예쁘시네요"},
+  {c:"🔥헌팅",n:71,jp:"笑顔が素敵ですね",rd:"에가오가 스테키데스네",kr:"웃는 얼굴이 멋져요"},
+  {c:"🔥헌팅",n:72,jp:"雰囲気がいいですね",rd:"훈이키가 이이데스네",kr:"분위기가 좋으시네요"},
+  {c:"🔥헌팅",n:73,jp:"一緒に飲みませんか？",rd:"잇쇼니 노미마센카?",kr:"같이 마실래요?"},
+  {c:"🔥헌팅",n:74,jp:"隣、座ってもいいですか？",rd:"토나리 스와테모 이이데스카?",kr:"옆에 앉아도 될까요?"},
+  {c:"🔥헌팅",n:75,jp:"何歳ですか？",rd:"난사이데스카?",kr:"몇 살이세요?"},
+  {c:"🔥헌팅",n:76,jp:"僕は27歳です",rd:"보쿠와 니주나나사이데스",kr:"저는 27살이에요"},
+  {c:"🔥헌팅",n:77,jp:"名古屋のおすすめ教えてください",rd:"나고야노 오스스메 오시에테쿠다사이",kr:"나고야 추천 좀 알려주세요"},
+  {c:"🔥헌팅",n:78,jp:"韓国語で何か知ってますか？",rd:"칸코쿠고데 나니카 심테마스카?",kr:"한국어 뭐 아세요?"},
+  {c:"🔥헌팅",n:79,jp:"K-POP好きですか？",rd:"K-POP 스키데스카?",kr:"K-POP 좋아하세요?"},
+  {c:"🔥헌팅",n:80,jp:"韓国語教えますよ",rd:"칸코쿠고 오시에마스요",kr:"한국어 가르쳐드릴게요"},
+  {c:"🔥헌팅",n:81,jp:"今日会えて嬉しいです",rd:"쿄 아에테 우레시이데스",kr:"오늘 만나서 반갑습니다"},
+  {c:"🔥헌팅",n:82,jp:"もっと話したいです",rd:"못토 하나시타이데스",kr:"더 이야기하고 싶어요"},
+  {c:"🔥헌팅",n:83,jp:"連絡先交換しませんか？",rd:"렌라쿠사키 코칸시마센카?",kr:"연락처 교환할까요?"},
+  {c:"🔥헌팅",n:84,jp:"LINEやってますか？",rd:"라인 야테마스카?",kr:"LINE 하세요?"},
+  {c:"🔥헌팅",n:85,jp:"二次会行きませんか？",rd:"니지카이 이키마센카?",kr:"2차 갈까요?"},
+  {c:"🔥헌팅",n:86,jp:"もう一軒行こうよ",rd:"모 잇켄 이코요",kr:"한 군데 더 가자"},
+  {c:"🔥헌팅",n:87,jp:"明日も会えますか？",rd:"아시타모 아에마스카?",kr:"내일도 만날 수 있을까요?"},
+  {c:"🔥헌팅",n:88,jp:"一緒にカラオケ行きませんか？",rd:"잇쇼니 카라오케 이키마센카?",kr:"같이 노래방 갈래요?"},
+  {c:"🔥헌팅",n:89,jp:"何が食べたいですか？",rd:"나니가 타베타이데스카?",kr:"뭐 먹고 싶으세요?"},
+  {c:"🔥헌팅",n:90,jp:"ご馳走しますよ",rd:"고치소시마스요",kr:"제가 살게요"},
+  {c:"🔥헌팅",n:91,jp:"今日は楽しかったです",rd:"쿄와 타노시카타데스",kr:"오늘 즐거웠어요"},
+  {c:"🔥헌팅",n:92,jp:"また会いたいです",rd:"마타 아이타이데스",kr:"또 만나고 싶어요"},
+  {c:"🔥헌팅",n:93,jp:"韓国に来たら案内しますよ",rd:"칸코쿠니 키타라 안나이시마스요",kr:"한국에 오면 안내해드릴게요"},
+  {c:"기타",n:94,jp:"いい天気ですね",rd:"이이 텐키데스네",kr:"날씨 좋네요"},
+  {c:"기타",n:95,jp:"おいしそう！",rd:"오이시소!",kr:"맛있겠다!"},
+  {c:"기타",n:96,jp:"すごい！",rd:"스고이!",kr:"대박!"},
+  {c:"기타",n:97,jp:"マジで？",rd:"마지데?",kr:"진짜?"},
+  {c:"기타",n:98,jp:"やばい！",rd:"야바이!",kr:"대박! / 엄청나다!"},
+  {c:"기타",n:99,jp:"おやすみなさい",rd:"오야스미나사이",kr:"안녕히 주무세요"},
+  {c:"기타",n:100,jp:"気をつけて帰ってね",rd:"키오츠케테 카엣테네",kr:"조심히 들어가요"},
+];
+
+const CATEGORIES = ["전체","인사","식당","교통","쇼핑","숙소","긴급","관광","유용","술자리","🔥헌팅","기타"];
+
+let state = {
+  mode: "kr2jp", // kr2jp or jp2kr
+  category: "전체",
+  deck: [],
+  idx: 0,
+  flipped: false,
+  scores: { good: 0, hard: 0, again: 0 },
+  done: false
+};
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildDeck() {
+  let filtered = state.category === "전체" ? DATA : DATA.filter(d => d.c === state.category);
+  state.deck = shuffle(filtered);
+  state.idx = 0;
+  state.flipped = false;
+  state.scores = { good: 0, hard: 0, again: 0 };
+  state.done = false;
+}
+
+function getQuestion(item) {
+  if (state.mode === "kr2jp") return { q: item.kr, qLabel: "한국어", a: item.rd, aSub: item.jp, aLabel: "일본어 발음" };
+  return { q: item.jp, qLabel: "日本語", a: item.kr, aSub: item.rd, aLabel: "한국어 뜻" };
+}
+
+function render() {
+  const app = document.getElementById("app");
+
+  if (state.done) {
+    const total = state.scores.good + state.scores.hard + state.scores.again;
+    const pct = total > 0 ? Math.round(state.scores.good / total * 100) : 0;
+    app.innerHTML = `
+      <div class="header">
+        <h1>🇯🇵 일본어 100문장</h1>
+      </div>
+      <div class="complete">
+        <div class="big-emoji">${pct >= 80 ? '🎉' : pct >= 50 ? '💪' : '📚'}</div>
+        <h2>${pct >= 80 ? '완벽해!' : pct >= 50 ? '잘하고 있어!' : '더 연습하자!'}</h2>
+        <p>총 ${total}장 학습 완료<br>정답률 ${pct}%</p>
+        <div class="result-grid">
+          <div class="result-card r-good"><div class="num">${state.scores.good}</div><div class="label">쉬움 ✅</div></div>
+          <div class="result-card r-mid"><div class="num">${state.scores.hard}</div><div class="label">애매 🤔</div></div>
+          <div class="result-card r-bad"><div class="num">${state.scores.again}</div><div class="label">모름 ❌</div></div>
+        </div>
+        <button class="restart-btn" onclick="restart()">다시 시작</button>
+      </div>`;
+    return;
+  }
+
+  const item = state.deck[state.idx];
+  const { q, qLabel, a, aSub, aLabel } = getQuestion(item);
+  const total = state.deck.length;
+  const progress = ((state.idx) / total * 100).toFixed(1);
+  const reviewed = state.scores.good + state.scores.hard + state.scores.again;
+
+  app.innerHTML = `
+    <div class="header">
+      <h1>🇯🇵 일본어 100문장</h1>
+      <div class="sub">나고야 여행 + 헌팅 실전편</div>
+    </div>
+    <div class="mode-select">
+      <button class="mode-btn ${state.mode==='kr2jp'?'active':''}" onclick="setMode('kr2jp')">🇰🇷 → 🇯🇵 발음 맞추기</button>
+      <button class="mode-btn ${state.mode==='jp2kr'?'active':''}" onclick="setMode('jp2kr')">🇯🇵 → 🇰🇷 뜻 맞추기</button>
+    </div>
+    <div class="cat-scroll">
+      ${CATEGORIES.map(c => `<div class="cat-chip ${state.category===c?'active':''}" onclick="setCat('${c}')">${c}</div>`).join('')}
+    </div>
+    <div class="stats">
+      <div class="counter"><b>${state.idx + 1}</b> / ${total}</div>
+      <div class="progress-row">
+        <div class="stat-badge good">✅ ${state.scores.good}</div>
+        <div class="stat-badge mid">🤔 ${state.scores.hard}</div>
+        <div class="stat-badge bad">❌ ${state.scores.again}</div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+    <div class="card-container" onclick="flipCard()">
+      <div class="card ${state.flipped?'flipped':''}">
+        <div class="card-face card-front">
+          <div class="card-label">${qLabel}</div>
+          <div class="card-category">${item.c} #${item.n}</div>
+          <div class="card-text ${state.mode==='jp2kr'?'jp':''}">${q}</div>
+          ${state.mode==='jp2kr' ? `<div class="card-sub">${item.rd}</div>` : ''}
+          <div class="card-hint">탭하여 정답 확인</div>
+        </div>
+        <div class="card-face card-back">
+          <div class="card-label">${aLabel}</div>
+          <div class="card-category">${item.c} #${item.n}</div>
+          <div class="card-text ${state.mode==='kr2jp'?'':'jp'}">${a}</div>
+          <div class="card-sub">${aSub}</div>
+        </div>
+      </div>
+    </div>
+    <div class="rating-buttons">
+      <button class="rate-btn again ${state.flipped?'':'disabled'}" onclick="rate('again')"><span class="emoji">❌</span>모름</button>
+      <button class="rate-btn hard ${state.flipped?'':'disabled'}" onclick="rate('hard')"><span class="emoji">🤔</span>애매</button>
+      <button class="rate-btn good ${state.flipped?'':'disabled'}" onclick="rate('good')"><span class="emoji">✅</span>쉬움</button>
+    </div>
+    <div class="keyboard-hint">
+      <kbd>Space</kbd> 카드 뒤집기 &nbsp; <kbd>1</kbd> 모름 &nbsp; <kbd>2</kbd> 애매 &nbsp; <kbd>3</kbd> 쉬움
+    </div>
+    <div class="nav-row">
+      <button class="shuffle-btn" onclick="reshuf()">🔀 셔플</button>
+    </div>`;
+}
+
+function flipCard() { state.flipped = !state.flipped; render(); }
+
+function rate(r) {
+  if (!state.flipped) return;
+  state.scores[r]++;
+  if (state.idx + 1 >= state.deck.length) { state.done = true; }
+  else { state.idx++; state.flipped = false; }
+  render();
+}
+
+function setMode(m) { state.mode = m; buildDeck(); render(); }
+function setCat(c) { state.category = c; buildDeck(); render(); }
+function reshuf() { buildDeck(); render(); }
+function restart() { buildDeck(); render(); }
+
+document.addEventListener('keydown', e => {
+  if (state.done) return;
+  if (e.code === 'Space') { e.preventDefault(); flipCard(); }
+  if (e.key === '1') rate('again');
+  if (e.key === '2') rate('hard');
+  if (e.key === '3') rate('good');
+  if (e.code === 'ArrowRight') rate('good');
+  if (e.code === 'ArrowLeft') rate('again');
+  if (e.code === 'ArrowDown') rate('hard');
+});
+
+buildDeck();
+render();
+</script>
+</body>
+</html>
